@@ -1,6 +1,6 @@
 # qBit Control
 
-A qBittorrent companion for **DMS / Dux Shell**. Monitor and manage your transfers directly from the bar.
+A qBittorrent plugin for **DMS / Dux Shell**. Monitor and manage your transfers directly from the bar.
 
 ## Features
 
@@ -16,13 +16,9 @@ A qBittorrent companion for **DMS / Dux Shell**. Monitor and manage your transfe
 - Optional: `secret-tool` (libsecret) and an unlocked system keyring to remember your password.
 
 ## Setup
-
-1. Place the project folder in `~/.config/DankMaterialShell/plugins/`, or run `./install.sh` from a separate checkout.
-2. Run `dms restart`, enable **qBit Control** in Settings → Plugins, and add it to your bar.
-3. In qBittorrent, enable **Tools → Options → Web UI → Web User Interface**.
-4. Open the widget's **Connection** tab, enter the WebUI address (usually `http://127.0.0.1:8080`), username and password, then click **Connect & save**.
-
-Enable **Remember password in system keyring** to reconnect after DMS restarts. Use HTTPS for remote servers.
+1. Run `dms restart`, enable **qBit Control** in Settings → Plugins, and add it to your bar.
+2. In qBittorrent, enable **Tools → Options → Web UI → Web User Interface**.
+3. Open the widget's **Connection** tab, enter the WebUI address (usually `http://127.0.0.1:8080`), username and password, then click **Connect & save**.
 
 ## Screenshots
 
