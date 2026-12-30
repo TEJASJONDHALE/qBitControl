@@ -1,0 +1,165 @@
+import QtQuick
+import qs.Common
+import qs.Widgets
+import "Format.js" as F
+
+Flickable {
+    id: root
+    property var daemon: null
+    readonly property var server: daemon?.snapshot.server || ({})
+    readonly property var counts: daemon?.snapshot.counts || ({})
+    signal browse
+    contentWidth: width
+    contentHeight: content.implicitHeight
+    clip: true
+    boundsBehavior: Flickable.StopAtBounds
+    Column {
+        id: content
+        width: parent.width
+        spacing: 14
+        Row {
+            width: parent.width
+            spacing: 12
+            Repeater {
+                model: [
+                    {
+                        label: "DOWNLOAD",
+                        value: F.rate(root.server.dl_info_speed)
+                    },
+                    {
+                        label: "UPLOAD",
+                        value: F.rate(root.server.up_info_speed)
+                    },
+                    {
+                        label: "SEEDING",
+                        value: F.count(root.counts.seeding)
+                    }
+                ]
+                Rectangle {
+                    required property var modelData
+                    width: (content.width - 24) / 3
+                    height: 78
+                    radius: 12
+                    color: Theme.surfaceVariant
+                    Column {
+                        anchors.fill: parent
+                        anchors.margins: 12
+                        spacing: 8
+                        StyledText {
+                            text: modelData.label
+                            color: Theme.surfaceVariantText
+                            font.pixelSize: Theme.fontSizeSmall
+                        }
+                        StyledText {
+                            text: modelData.value
+                            color: Theme.primary
+                            font.pixelSize: Theme.fontSizeLarge
+                            font.bold: true
+                        }
+                    }
+                }
+            }
+        }
+        Row {
+            spacing: 14
+            StyledText {
+                text: "Total " + F.count(root.counts.total)
+                color: Theme.surfaceText
+                font.pixelSize: Theme.fontSizeSmall
+            }
+            StyledText {
+                text: "Downloading " + F.count(root.counts.downloading)
+                color: Theme.surfaceText
+                font.pixelSize: Theme.fontSizeSmall
+            }
+            StyledText {
+                text: "Uploading now " + F.count(root.counts.uploading)
+                color: Theme.surfaceText
+                font.pixelSize: Theme.fontSizeSmall
+            }
+            StyledText {
+                text: "Errors " + F.count(root.counts.errors)
+                color: root.counts.errors ? Theme.error : Theme.surfaceText
+                font.pixelSize: Theme.fontSizeSmall
+            }
+        }
+        Canvas {
+            id: graph
+            width: parent.width
+            height: 95
+            onWidthChanged: requestPaint()
+            Connections {
+                target: root.daemon
+                function onSamplesChanged() {
+                    graph.requestPaint();
+                }
+            }
+            onPaint: {
+                const ctx = getContext("2d");
+                ctx.reset();
+                ctx.fillStyle = Theme.surfaceVariant;
+                ctx.fillRect(0, 0, width, height);
+                const points = root.daemon?.samples || [];
+                let maximum = 1;
+                for (const p of points)
+                    maximum = Math.max(maximum, p.down || 0, p.up || 0);
+                for (const metric of ["down", "up"]) {
+                    ctx.strokeStyle = metric === "down" ? Theme.primary : Theme.secondary;
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    let connected = false;
+                    for (let i = 0; i < points.length; i++) {
+                        const value = points[i][metric];
+                        if (value === null) {
+                            connected = false;
+                            continue;
+                        }
+                        const x = 4 + i / Math.max(1, points.length - 1) * (width - 8), y = height - 5 - value / maximum * (height - 10);
+                        if (connected)
+                            ctx.lineTo(x, y);
+                        else
+                            ctx.moveTo(x, y);
+                        connected = true;
+                    }
+                    ctx.stroke();
+                }
+                ctx.fillStyle = Theme.surfaceText;
+                ctx.font = "11px sans-serif";
+                ctx.fillText(F.rate(maximum) + " peak · download / upload · last 60 successful polls", 8, 14);
+            }
+        }
+        InfoRow {
+            label: "Connection"
+            value: root.server.connection_status || "—"
+        }
+        InfoRow {
+            label: "DHT nodes"
+            value: F.count(root.server.dht_nodes)
+        }
+        InfoRow {
+            label: "Session downloaded / uploaded"
+            value: F.bytes(root.server.dl_info_data) + " / " + F.bytes(root.server.up_info_data)
+        }
+        InfoRow {
+            label: "All-time downloaded / uploaded"
+            value: F.bytes(root.server.alltime_dl) + " / " + F.bytes(root.server.alltime_ul)
+        }
+        InfoRow {
+            label: "Global share ratio"
+            value: F.decimal(root.server.global_ratio)
+        }
+        InfoRow {
+            label: "Free space on server"
+            value: F.bytes(root.server.free_space_on_disk)
+        }
+        InfoRow {
+            label: "Queued / stalled / stopped"
+            value: F.count(root.counts.queued) + " / " + F.count(root.counts.stalled) + " / " + F.count(root.counts.stopped)
+        }
+        TButton {
+            text: "Browse torrents"
+            active: true
+            onClicked: root.browse()
+        }
+    }
+}
