@@ -1,15 +1,18 @@
 import QtQuick
 import qs.Common
 import qs.Widgets
+import qs.DCommon.Widgets
 import "Format.js" as F
 
-Flickable {
+DFlickable {
     id: root
+    fadeEdges: false
     property var daemon: null
     property bool fieldsInitialized: false
     readonly property var server: daemon?.snapshot.server || ({})
     function fillLimits() {
-        if (server.dl_rate_limit === undefined || server.up_rate_limit === undefined) return;
+        if (server.dl_rate_limit === undefined || server.up_rate_limit === undefined)
+            return;
         down.text = String(Math.max(0, server.dl_rate_limit) / 1024);
         up.text = String(Math.max(0, server.up_rate_limit) / 1024);
         fieldsInitialized = true;
@@ -18,9 +21,13 @@ Flickable {
     onDaemonChanged: Qt.callLater(root.fillLimits)
     Connections {
         target: root.daemon
-        function onSnapshotChanged() { if (!root.fieldsInitialized) root.fillLimits(); }
+        function onSnapshotChanged() {
+            if (!root.fieldsInitialized)
+                root.fillLimits();
+        }
         function onActionFinished(action, ok) {
-            if (action === "global_limits" && ok) root.fillLimits();
+            if (action === "global_limits" && ok)
+                root.fillLimits();
         }
     }
     contentWidth: width
@@ -30,7 +37,7 @@ Flickable {
     Column {
         id: body
         width: parent.width
-        spacing: 14
+        spacing: Theme.spacingM
         StyledText {
             text: "Global speed limits"
             color: Theme.surfaceText
@@ -46,17 +53,17 @@ Flickable {
         }
         Row {
             width: parent.width
-            spacing: 12
+            spacing: Theme.spacingM
             TField {
                 id: down
-                width: (parent.width - 12) / 2
+                width: (parent.width - Theme.spacingM) / 2
                 label: "Download (KiB/s, 0 unlimited)"
                 text: "0"
                 numeric: true
             }
             TField {
                 id: up
-                width: (parent.width - 12) / 2
+                width: (parent.width - Theme.spacingM) / 2
                 label: "Upload (KiB/s, 0 unlimited)"
                 text: "0"
                 numeric: true

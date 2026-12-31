@@ -1,9 +1,11 @@
 import QtQuick
 import qs.Common
 import qs.Widgets
+import qs.DCommon.Widgets
 
-Flickable {
+DFlickable {
     id: root
+    fadeEdges: false
     property var daemon: null
     contentWidth: width
     contentHeight: body.implicitHeight
@@ -12,7 +14,7 @@ Flickable {
     Column {
         id: body
         width: parent.width
-        spacing: 12
+        spacing: Theme.spacingM
         StyledText {
             text: "Add magnet links or torrent URLs, one per line"
             color: Theme.surfaceText
@@ -21,11 +23,12 @@ Flickable {
         Rectangle {
             width: parent.width
             height: 100
-            radius: 8
+            radius: Theme.cornerRadiusS
             color: Theme.surfaceVariant
-            Flickable {
+            DFlickable {
+                fadeEdges: false
                 anchors.fill: parent
-                anchors.margins: 10
+                anchors.margins: Theme.spacingS
                 clip: true
                 contentWidth: width
                 contentHeight: links.contentHeight
@@ -49,15 +52,15 @@ Flickable {
         }
         Row {
             width: parent.width
-            spacing: 12
+            spacing: Theme.spacingM
             TField {
                 id: category
-                width: (parent.width - 12) / 2
+                width: (parent.width - Theme.spacingM) / 2
                 label: "Category (optional, existing)"
             }
             TField {
                 id: tags
-                width: (parent.width - 12) / 2
+                width: (parent.width - Theme.spacingM) / 2
                 label: "Tags (optional, comma-separated)"
             }
         }

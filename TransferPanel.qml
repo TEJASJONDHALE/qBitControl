@@ -7,20 +7,21 @@ Column {
     id: root
     property var daemon: null
     property int tab: daemon?.connected ? 0 : 5
-    spacing: 10
+    spacing: Theme.spacingS
 
     Row {
         width: parent.width
-        spacing: 8
+        spacing: Theme.spacingS
         Rectangle {
-            width: 8
-            height: 8
-            radius: 4
+            id: connectionDot
+            width: Theme.spacingS
+            height: width
+            radius: Theme.cornerRadiusFull
             anchors.verticalCenter: parent.verticalCenter
             color: root.daemon?.connected ? Theme.primary : Theme.error
         }
         StyledText {
-            width: parent.width - 190
+            width: parent.width - connectionDot.width - refreshButton.width - webButton.width - parent.spacing * 3
             text: root.daemon?.connected ? "Connected · qBittorrent " + root.daemon.snapshot.version : root.daemon?.statusMessage || "Loading service…"
             elide: Text.ElideRight
             color: Theme.surfaceText
@@ -28,11 +29,13 @@ Column {
             anchors.verticalCenter: parent.verticalCenter
         }
         TButton {
+            id: refreshButton
             text: "Refresh"
             enabled: !!root.daemon?.ready && !root.daemon.busy
             onClicked: root.daemon.send("refresh")
         }
         TButton {
+            id: webButton
             text: "Web UI"
             enabled: !!root.daemon?.config.url
             onClicked: Qt.openUrlExternally(root.daemon.config.url)
@@ -40,7 +43,7 @@ Column {
     }
     Flow {
         width: parent.width
-        spacing: 6
+        spacing: Theme.spacingXS
         Repeater {
             model: ["Overview", "Torrents", "Details", "Add", "Limits", "Connection"]
             TButton {
@@ -55,13 +58,13 @@ Column {
     Rectangle {
         visible: !!root.daemon?.notice || (!!root.daemon && !root.daemon.connected && root.daemon.lastUpdated > 0)
         width: parent.width
-        height: note.implicitHeight + 14
-        radius: 8
+        height: note.implicitHeight + Theme.spacingS * 2
+        radius: Theme.cornerRadiusS
         color: Theme.surfaceVariant
         StyledText {
             id: note
             anchors.fill: parent
-            anchors.margins: 7
+            anchors.margins: Theme.spacingS
             text: (root.daemon?.notice || "") + (root.daemon && !root.daemon.connected && root.daemon.lastUpdated > 0 ? "\nShowing stale data from " + new Date(root.daemon.lastUpdated * 1000).toLocaleTimeString() : "")
             color: root.daemon?.noticeError ? Theme.error : Theme.surfaceText
             font.pixelSize: Theme.fontSizeSmall

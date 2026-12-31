@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import qs.Common
 import qs.Widgets
+import qs.DCommon.Widgets
 import "Format.js" as F
 
 Column {
@@ -9,14 +10,13 @@ Column {
     property var daemon: null
     property string tab: "general"
     readonly property var torrents: daemon?.snapshot.torrents || []
-    readonly property string hash: torrents.some(t => t.hash === daemon?.selectedHash)
-        ? daemon.selectedHash : (torrents[0]?.hash || "")
+    readonly property string hash: torrents.some(t => t.hash === daemon?.selectedHash) ? daemon.selectedHash : (torrents[0]?.hash || "")
     readonly property var torrent: (daemon?.snapshot.torrents || []).find(t => t.hash === hash) || null
     readonly property var detail: daemon?.detail && daemon.detail.hash === hash && daemon.detail.tab === apiTab ? daemon.detail : null
     readonly property string apiTab: tab === "manage" || tab === "raw" ? "general" : tab
     readonly property var properties: detail?.data || ({})
     readonly property bool canControl: !!daemon?.connected && !daemon.busy && !!torrent
-    spacing: 8
+    spacing: Theme.spacingS
 
     function requestDetails() {
         if (daemon?.ready)
@@ -48,7 +48,7 @@ Column {
     }
     Flow {
         width: parent.width
-        spacing: 6
+        spacing: Theme.spacingXS
         Repeater {
             model: [
                 {
@@ -87,7 +87,7 @@ Column {
     }
     Flow {
         width: parent.width
-        spacing: 6
+        spacing: Theme.spacingXS
         TButton {
             text: "Start"
             enabled: root.canControl
@@ -131,7 +131,8 @@ Column {
     }
     Component {
         id: general
-        Flickable {
+        DFlickable {
+            fadeEdges: false
             contentWidth: width
             contentHeight: body.implicitHeight
             clip: true
@@ -139,7 +140,7 @@ Column {
             Column {
                 id: body
                 width: parent.width
-                spacing: 9
+                spacing: Theme.spacingS
                 InfoRow {
                     label: "Status"
                     value: F.state(root.torrent?.state)
@@ -229,9 +230,10 @@ Column {
     }
     Component {
         id: peers
-        ListView {
+        DListView {
+            fadeEdges: false
             clip: true
-            spacing: 7
+            spacing: Theme.spacingS
             boundsBehavior: Flickable.StopAtBounds
             model: ScriptModel {
                 values: (root.detail?.peers || []).slice().sort((a, b) => ((b.dl_speed || 0) + (b.up_speed || 0)) - ((a.dl_speed || 0) + (a.up_speed || 0)))
@@ -241,12 +243,12 @@ Column {
                 required property var modelData
                 width: ListView.view.width
                 height: 84
-                radius: 8
+                radius: Theme.cornerRadiusS
                 color: Theme.surfaceVariant
                 Column {
                     anchors.fill: parent
-                    anchors.margins: 9
-                    spacing: 7
+                    anchors.margins: Theme.spacingS
+                    spacing: Theme.spacingS
                     StyledText {
                         width: parent.width
                         text: (modelData.ip || modelData.i2p_dest || "Unknown address") + (modelData.port ? ":" + modelData.port : "") + " · " + (modelData.client || "Unknown client") + " · " + (modelData.country || "")
@@ -278,9 +280,10 @@ Column {
     }
     Component {
         id: trackers
-        ListView {
+        DListView {
+            fadeEdges: false
             clip: true
-            spacing: 7
+            spacing: Theme.spacingS
             boundsBehavior: Flickable.StopAtBounds
             model: ScriptModel {
                 values: Array.isArray(root.detail?.data) ? root.detail.data : []
@@ -290,12 +293,12 @@ Column {
                 required property var modelData
                 width: ListView.view.width
                 height: 100
-                radius: 8
+                radius: Theme.cornerRadiusS
                 color: Theme.surfaceVariant
                 Column {
                     anchors.fill: parent
-                    anchors.margins: 9
-                    spacing: 7
+                    anchors.margins: Theme.spacingS
+                    spacing: Theme.spacingS
                     StyledText {
                         width: parent.width
                         text: modelData.url || "—"
@@ -332,12 +335,15 @@ Column {
     }
     Component {
         id: files
-        ListView {
+        DListView {
+            fadeEdges: false
             clip: true
-            spacing: 7
+            spacing: Theme.spacingS
             boundsBehavior: Flickable.StopAtBounds
             model: ScriptModel {
-                values: Array.isArray(root.detail?.data) ? root.detail.data.map((file, index) => Object.assign({index: index}, file)) : []
+                values: Array.isArray(root.detail?.data) ? root.detail.data.map((file, index) => Object.assign({
+                        index: index
+                    }, file)) : []
                 objectProp: "index"
             }
             delegate: Rectangle {
@@ -346,12 +352,12 @@ Column {
                 required property int index
                 width: ListView.view.width
                 height: 100
-                radius: 8
+                radius: Theme.cornerRadiusS
                 color: Theme.surfaceVariant
                 Column {
                     anchors.fill: parent
-                    anchors.margins: 9
-                    spacing: 7
+                    anchors.margins: Theme.spacingS
+                    spacing: Theme.spacingS
                     StyledText {
                         width: parent.width
                         text: modelData.name || "Unnamed file"
@@ -365,7 +371,7 @@ Column {
                         font.pixelSize: Theme.fontSizeSmall
                     }
                     Row {
-                        spacing: 5
+                        spacing: Theme.spacingXS
                         Repeater {
                             model: [
                                 {
@@ -418,7 +424,8 @@ Column {
     }
     Component {
         id: raw
-        Flickable {
+        DFlickable {
+            fadeEdges: false
             clip: true
             contentWidth: width
             contentHeight: rawText.contentHeight

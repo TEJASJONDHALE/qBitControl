@@ -1,9 +1,11 @@
 import QtQuick
 import qs.Common
 import qs.Widgets
+import qs.DCommon.Widgets
 
-Flickable {
+DFlickable {
     id: root
+    fadeEdges: false
     property var daemon: null
     property bool initialized: false
     clip: true
@@ -51,7 +53,7 @@ Flickable {
     Column {
         id: form
         width: parent.width
-        spacing: 10
+        spacing: Theme.spacingS
         StyledText {
             width: parent.width
             text: "In qBittorrent, enable Tools → Options → Web UI → Web User Interface. Enter that server's address and credentials here."
@@ -67,16 +69,16 @@ Flickable {
         }
         Row {
             width: parent.width
-            spacing: 12
+            spacing: Theme.spacingM
             TField {
                 id: username
-                width: (parent.width - 12) / 2
+                width: (parent.width - Theme.spacingM) / 2
                 label: "WebUI username"
                 placeholder: "admin"
             }
             TField {
                 id: password
-                width: (parent.width - 12) / 2
+                width: (parent.width - Theme.spacingM) / 2
                 label: "WebUI password"
                 secret: true
                 placeholder: "Enter password"
@@ -112,7 +114,7 @@ Flickable {
         }
         Flow {
             width: parent.width
-            spacing: 8
+            spacing: Theme.spacingS
             TButton {
                 text: root.daemon?.busy ? "Working…" : "Connect & save"
                 active: true

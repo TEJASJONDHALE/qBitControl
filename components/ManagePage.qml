@@ -1,9 +1,11 @@
 import QtQuick
 import qs.Common
 import qs.Widgets
+import qs.DCommon.Widgets
 
-Flickable {
+DFlickable {
     id: root
+    fadeEdges: false
     property var daemon: null
     property string hash: ""
     property var torrent: null
@@ -22,10 +24,10 @@ Flickable {
     Column {
         id: body
         width: parent.width
-        spacing: 12
+        spacing: Theme.spacingM
         Flow {
             width: parent.width
-            spacing: 6
+            spacing: Theme.spacingXS
             TButton {
                 text: "Recheck data"
                 enabled: root.canControl
@@ -61,7 +63,7 @@ Flickable {
         }
         Row {
             visible: root.confirmation === "recheck"
-            spacing: 8
+            spacing: Theme.spacingS
             StyledText {
                 text: "Recheck all downloaded data?"
                 color: Theme.surfaceText
@@ -95,23 +97,23 @@ Flickable {
         }
         Row {
             width: parent.width
-            spacing: 12
+            spacing: Theme.spacingM
             TField {
                 id: category
-                width: (parent.width - 12) / 2
+                width: (parent.width - Theme.spacingM) / 2
                 label: "Existing category (blank clears)"
                 placeholder: root.torrent?.category || "Category"
             }
             TField {
                 id: tags
-                width: (parent.width - 12) / 2
+                width: (parent.width - Theme.spacingM) / 2
                 label: "Tags (comma-separated)"
                 placeholder: "linux, archive"
             }
         }
         Flow {
             width: parent.width
-            spacing: 6
+            spacing: Theme.spacingXS
             TButton {
                 text: "Set category"
                 enabled: root.canControl
@@ -136,17 +138,17 @@ Flickable {
         }
         Row {
             width: parent.width
-            spacing: 12
+            spacing: Theme.spacingM
             TField {
                 id: down
-                width: (parent.width - 12) / 2
+                width: (parent.width - Theme.spacingM) / 2
                 label: "Download limit (KiB/s, 0 unlimited)"
                 text: "0"
                 numeric: true
             }
             TField {
                 id: up
-                width: (parent.width - 12) / 2
+                width: (parent.width - Theme.spacingM) / 2
                 label: "Upload limit (KiB/s, 0 unlimited)"
                 text: "0"
                 numeric: true
@@ -162,24 +164,24 @@ Flickable {
         }
         Row {
             width: parent.width
-            spacing: 12
+            spacing: Theme.spacingM
             TField {
                 id: ratio
-                width: (parent.width - 24) / 3
+                width: (parent.width - Theme.spacingM * 2) / 3
                 label: "Seeding ratio"
                 text: "-2"
                 numeric: true
             }
             TField {
                 id: minutes
-                width: (parent.width - 24) / 3
+                width: (parent.width - Theme.spacingM * 2) / 3
                 label: "Seeding minutes"
                 text: "-2"
                 numeric: true
             }
             TField {
                 id: inactive
-                width: (parent.width - 24) / 3
+                width: (parent.width - Theme.spacingM * 2) / 3
                 label: "Inactive seeding minutes"
                 text: "-2"
                 numeric: true
@@ -212,7 +214,7 @@ Flickable {
         }
         Row {
             visible: root.confirmation === "move"
-            spacing: 8
+            spacing: Theme.spacingS
             StyledText {
                 text: "Move this torrent's downloaded files?"
                 color: Theme.surfaceText

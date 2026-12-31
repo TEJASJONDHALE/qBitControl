@@ -1,10 +1,12 @@
 import QtQuick
 import qs.Common
 import qs.Widgets
+import qs.DCommon.Widgets
 import "Format.js" as F
 
-Flickable {
+DFlickable {
     id: root
+    fadeEdges: false
     property var daemon: null
     readonly property var server: daemon?.snapshot.server || ({})
     readonly property var counts: daemon?.snapshot.counts || ({})
@@ -16,10 +18,10 @@ Flickable {
     Column {
         id: content
         width: parent.width
-        spacing: 14
+        spacing: Theme.spacingM
         Row {
             width: parent.width
-            spacing: 12
+            spacing: Theme.spacingM
             Repeater {
                 model: [
                     {
@@ -37,14 +39,14 @@ Flickable {
                 ]
                 Rectangle {
                     required property var modelData
-                    width: (content.width - 24) / 3
+                    width: (content.width - Theme.spacingM * 2) / 3
                     height: 78
-                    radius: 12
+                    radius: Theme.cornerRadiusM
                     color: Theme.surfaceVariant
                     Column {
                         anchors.fill: parent
-                        anchors.margins: 12
-                        spacing: 8
+                        anchors.margins: Theme.spacingM
+                        spacing: Theme.spacingS
                         StyledText {
                             text: modelData.label
                             color: Theme.surfaceVariantText
@@ -61,7 +63,7 @@ Flickable {
             }
         }
         Row {
-            spacing: 14
+            spacing: Theme.spacingM
             StyledText {
                 text: "Total " + F.count(root.counts.total)
                 color: Theme.surfaceText
@@ -129,7 +131,7 @@ Flickable {
                             connected = false;
                             continue;
                         }
-                        const x = 4 + i / Math.max(1, points.length - 1) * (width - 8), y = height - 5 - value / maximum * (height - 10);
+                        const x = Theme.spacingXS + i / Math.max(1, points.length - 1) * (width - Theme.spacingXS * 2), y = height - Theme.spacingXS - value / maximum * (height - Theme.spacingXS * 2);
                         if (connected)
                             ctx.lineTo(x, y);
                         else
@@ -138,7 +140,6 @@ Flickable {
                     }
                     ctx.stroke();
                 }
-
             }
         }
         InfoRow {

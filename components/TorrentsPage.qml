@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import qs.Common
 import qs.Widgets
+import qs.DCommon.Widgets
 import "Format.js" as F
 
 Column {
@@ -19,7 +20,7 @@ Column {
         result.sort((a, b) => sorting === "Name" ? (a.name || "").localeCompare(b.name || "") : sorting === "Progress" ? (b.progress || 0) - (a.progress || 0) : sorting === "Ratio" ? (b.ratio || 0) - (a.ratio || 0) : sorting === "Added" ? (b.added_on || 0) - (a.added_on || 0) : ((b.dlspeed || 0) + (b.upspeed || 0)) - ((a.dlspeed || 0) + (a.upspeed || 0)));
         return result;
     }
-    spacing: 8
+    spacing: Theme.spacingS
     TField {
         id: search
         width: parent.width
@@ -28,7 +29,7 @@ Column {
     }
     Flow {
         width: parent.width
-        spacing: 5
+        spacing: Theme.spacingXS
         Repeater {
             model: ["All", "Downloading", "Seeding", "Uploading", "Stopped", "Queued", "Errors"]
             TButton {
@@ -41,7 +42,7 @@ Column {
     }
     Flow {
         width: parent.width
-        spacing: 5
+        spacing: Theme.spacingXS
         TButton {
             text: "Sort: " + root.sorting
             onClicked: {
@@ -69,7 +70,7 @@ Column {
     }
     Row {
         visible: !!root.pendingBulk
-        spacing: 8
+        spacing: Theme.spacingS
         StyledText {
             text: root.pendingBulk + " every torrent?"
             color: Theme.surfaceText
@@ -95,11 +96,12 @@ Column {
         color: Theme.surfaceVariantText
         font.pixelSize: Theme.fontSizeSmall
     }
-    ListView {
+    DListView {
+        fadeEdges: false
         width: parent.width
         height: Math.max(100, root.height - y)
         clip: true
-        spacing: 7
+        spacing: Theme.spacingS
         model: ScriptModel {
             values: root.rows
             objectProp: "hash"
@@ -110,17 +112,17 @@ Column {
             required property var modelData
             width: ListView.view.width
             height: 110
-            radius: 10
+            radius: Theme.cornerRadiusS
             color: Theme.surfaceVariant
             Column {
                 anchors.fill: parent
-                anchors.margins: 10
-                spacing: 6
+                anchors.margins: Theme.spacingS
+                spacing: Theme.spacingXS
                 Row {
                     width: parent.width
-                    spacing: 8
+                    spacing: Theme.spacingS
                     StyledText {
-                        width: parent.width - 184
+                        width: parent.width - detailsButton.width - stateButton.width - parent.spacing * 2
                         text: root.daemon?.config.hide_names ? "Torrent · " + row.modelData.hash.slice(0, 8) : row.modelData.name || "Unnamed"
                         elide: Text.ElideRight
                         color: Theme.surfaceText
@@ -128,10 +130,12 @@ Column {
                         anchors.verticalCenter: parent.verticalCenter
                     }
                     TButton {
+                        id: detailsButton
                         text: "Details"
                         onClicked: root.inspect(row.modelData.hash)
                     }
                     TButton {
+                        id: stateButton
                         text: /^(paused|stopped)/.test(row.modelData.state) ? "Start" : "Stop"
                         enabled: !!root.daemon?.connected && !root.daemon.busy
                         onClicked: root.daemon.send(/^(paused|stopped)/.test(row.modelData.state) ? "start" : "stop", {
@@ -142,12 +146,12 @@ Column {
                 Rectangle {
                     width: parent.width
                     height: 4
-                    radius: 2
+                    radius: Theme.cornerRadiusXXS
                     color: Theme.surfaceContainerHigh
                     Rectangle {
                         width: parent.width * Math.max(0, Math.min(1, row.modelData.progress || 0))
                         height: 4
-                        radius: 2
+                        radius: Theme.cornerRadiusXXS
                         color: Theme.primary
                     }
                 }

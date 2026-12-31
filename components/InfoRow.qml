@@ -6,7 +6,7 @@ Row {
     id: root
     property string label: ""
     property string value: ""
-    spacing: 12
+    spacing: Theme.spacingM
     width: parent.width
     StyledText {
         width: parent.width * 0.34
@@ -16,7 +16,7 @@ Row {
         wrapMode: Text.WordWrap
     }
     StyledText {
-        width: parent.width * 0.66 - 12
+        width: parent.width * 0.66 - Theme.spacingM
         text: root.value
         color: Theme.surfaceText
         font.pixelSize: Theme.fontSizeSmall
