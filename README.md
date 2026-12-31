@@ -13,12 +13,21 @@ A qBittorrent plugin for **DMS / Dux Shell**. Monitor and manage your transfers 
 ## Requirements
 
 - DMS / Dux **2.0+**, qBittorrent **4.6+ or 5.x**, and Python **3.10+**.
-- Optional: `secret-tool` (libsecret) and an unlocked system keyring to remember your password.
+- `secret-tool` (libsecret), plus an unlocked system keyring for remembered passwords.
 
 ## Setup
+<<<<<<< HEAD
 1. Run `dms restart`, enable **qBit Control** in Settings → Plugins, and add it to your bar.
 2. In qBittorrent, enable **Tools → Options → Web UI → Web User Interface**.
 3. Open the widget's **Connection** tab, enter the WebUI address (usually `http://127.0.0.1:8080`), username and password, then click **Connect & save**.
+=======
+
+1. Enable **qBit Control** in Settings → Plugins, and add it to your bar.
+2. In qBittorrent, enable **Tools → Options → Web UI → Web User Interface**.
+3. Open the widget's **Connection** tab, enter the WebUI address (usually `http://127.0.0.1:8080`), username and password, then click **Connect & save**.
+
+Enable **Remember password in system keyring** to reconnect after DMS restarts. Use HTTPS for remote servers.
+>>>>>>> 7af5708 (keyring(secret-tool) issue fixed)
 
 ## Screenshots
 

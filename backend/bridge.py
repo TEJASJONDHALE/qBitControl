@@ -24,6 +24,7 @@ class Bridge:
         self.selected = ''
         self.tab = 'general'
         self.detail_visible = False
+        self.popout_visible = False
         self.last_updated = 0
         self.failed_polls = 0
         self.previous = None
@@ -34,8 +35,18 @@ class Bridge:
         print(json.dumps(value, allow_nan=False, ensure_ascii=True), flush=True)
 
     def state(self):
+        snapshot = self.snapshot
+        if snapshot is not None and not self.popout_visible:
+            snapshot = {key: snapshot[key] for key in ('version', 'server', 'counts') if key in snapshot}
         self.emit(dict(type='state', status=self.status, message=self.message, config=self.config,
-                       snapshot=self.snapshot, detail=self.detail, last_updated=self.last_updated))
+                       snapshot=snapshot, detail=self.detail if self.popout_visible else None,
+                       last_updated=self.last_updated))
+
+    def poll_interval(self):
+        interval = max(2, int(self.config.get('interval', 3)))
+        if not self.popout_visible:
+            interval = max(15, interval)
+        return min(60, interval * max(1, min(10, self.failed_polls)))
 
     def connect(self, password):
         candidate = Client(self.config['url'], self.config['username'], password)
@@ -92,7 +103,7 @@ class Bridge:
             self.detail = None
             self.state()
             return
-        if self.detail_visible and self.selected:
+        if self.popout_visible and self.detail_visible and self.selected:
             try:
                 self.detail = self.client.details(self.selected, self.tab)
             except ApiError as exc:
@@ -146,12 +157,18 @@ class Bridge:
                 self.config['configured'] = False
                 self.storage.save(self.config)
                 self.status, self.message = 'setup', 'Disconnected. Connect again when ready.'
+            elif action == 'visibility':
+                self.popout_visible = message.get('visible') is True
+                if self.popout_visible:
+                    self.poll()
+                else:
+                    self.detail = None
             elif action == 'select':
                 self.selected = str(message.get('hash', ''))
                 self.tab = str(message.get('tab', 'general'))
                 self.detail_visible = message.get('visible') is True
                 self.detail = None
-                if self.client and self.status == 'connected' and self.detail_visible and self.selected:
+                if self.client and self.status == 'connected' and self.popout_visible and self.detail_visible and self.selected:
                     self.detail = self.client.details(self.selected, self.tab)
             elif action == 'refresh':
                 if self.status == 'auth_error':
@@ -194,7 +211,7 @@ def main():
 
     threading.Thread(target=read_commands, daemon=True).start()
     bridge.startup()
-    deadline = time.monotonic() + int(bridge.config.get('interval', 3))
+    deadline = time.monotonic() + bridge.poll_interval()
     try:
         while True:
             try:
@@ -204,9 +221,7 @@ def main():
                 bridge.command(message)
             except queue.Empty:
                 bridge.poll()
-            interval = int(bridge.config.get('interval', 3))
-            interval = min(60, max(2, interval) * max(1, min(10, bridge.failed_polls)))
-            deadline = time.monotonic() + interval
+            deadline = time.monotonic() + bridge.poll_interval()
     except (BrokenPipeError, KeyboardInterrupt):
         return 0
 

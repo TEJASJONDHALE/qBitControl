@@ -36,6 +36,20 @@ PluginComponent {
     property int pendingCount: 0
     property var samples: []
     property string selectedHash: ""
+    property var openPopouts: []
+    signal actionFinished(string action, bool ok)
+
+    function setPopoutVisible(owner, visible) {
+        const owners = openPopouts.slice();
+        const index = owners.indexOf(owner);
+        if (visible && index < 0) owners.push(owner);
+        if (!visible && index >= 0) owners.splice(index, 1);
+        const wasOpen = openPopouts.length > 0;
+        openPopouts = owners;
+        if (ready && wasOpen !== (owners.length > 0))
+            send("visibility", {visible: owners.length > 0});
+    }
+
     readonly property bool connected: status === "connected"
     readonly property bool busy: pendingCount > 0
 
@@ -55,7 +69,7 @@ PluginComponent {
             id: id
         });
         const waiting = Object.assign({}, pending);
-        waiting[id] = Date.now();
+        waiting[id] = {started: Date.now(), action: action};
         pending = waiting;
         pendingCount = Object.keys(waiting).length;
         bridge.write(JSON.stringify(message) + "\n");
@@ -69,13 +83,12 @@ PluginComponent {
                 statusMessage = message.message || "";
                 config = message.config || config;
                 detail = message.detail;
-                snapshot = message.snapshot || {
-                    torrents: [],
-                    server: {},
-                    counts: {},
-                    categories: {},
-                    tags: []
-                };
+                if (message.snapshot) {
+                    // Closed-popout updates carry only the pill's summary. Keep the cached lists.
+                    snapshot = Object.assign({}, snapshot, message.snapshot);
+                } else {
+                    snapshot = {torrents: [], server: {}, counts: {}, categories: {}, tags: []};
+                }
                 if (!message.snapshot) {
                     samples = [];
                     selectedHash = "";
@@ -92,9 +105,11 @@ PluginComponent {
                 lastUpdated = message.last_updated || 0;
             } else if (message.type === "result") {
                 const waiting = Object.assign({}, pending);
+                const action = waiting[message.id]?.action || "";
                 delete waiting[message.id];
                 pending = waiting;
                 pendingCount = Object.keys(waiting).length;
+                actionFinished(action, !!message.ok);
                 if (message.message !== "Done.") {
                     notice = message.message || "";
                     noticeError = !message.ok;
@@ -125,7 +140,10 @@ PluginComponent {
         command: ["python3", "-u", decodeURIComponent(Qt.resolvedUrl("backend/bridge.py").toString().replace(/^file:\/\//, ""))]
         stdinEnabled: true
         running: true
-        onStarted: root.ready = true
+        onStarted: {
+            root.ready = true;
+            root.send("visibility", {visible: root.openPopouts.length > 0});
+        }
         stdout: SplitParser {
             onRead: data => root.receive(data)
         }

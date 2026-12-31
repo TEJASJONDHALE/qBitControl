@@ -6,7 +6,23 @@ import "Format.js" as F
 Flickable {
     id: root
     property var daemon: null
+    property bool fieldsInitialized: false
     readonly property var server: daemon?.snapshot.server || ({})
+    function fillLimits() {
+        if (server.dl_rate_limit === undefined || server.up_rate_limit === undefined) return;
+        down.text = String(Math.max(0, server.dl_rate_limit) / 1024);
+        up.text = String(Math.max(0, server.up_rate_limit) / 1024);
+        fieldsInitialized = true;
+    }
+    Component.onCompleted: fillLimits()
+    onDaemonChanged: Qt.callLater(root.fillLimits)
+    Connections {
+        target: root.daemon
+        function onSnapshotChanged() { if (!root.fieldsInitialized) root.fillLimits(); }
+        function onActionFinished(action, ok) {
+            if (action === "global_limits" && ok) root.fillLimits();
+        }
+    }
     contentWidth: width
     contentHeight: body.implicitHeight
     clip: true
@@ -35,14 +51,14 @@ Flickable {
                 id: down
                 width: (parent.width - 12) / 2
                 label: "Download (KiB/s, 0 unlimited)"
-                text: root.server.dl_rate_limit >= 0 ? String(root.server.dl_rate_limit / 1024) : "0"
+                text: "0"
                 numeric: true
             }
             TField {
                 id: up
                 width: (parent.width - 12) / 2
                 label: "Upload (KiB/s, 0 unlimited)"
-                text: root.server.up_rate_limit >= 0 ? String(root.server.up_rate_limit / 1024) : "0"
+                text: "0"
                 numeric: true
             }
         }

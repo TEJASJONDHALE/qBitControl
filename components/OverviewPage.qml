@@ -87,6 +87,21 @@ Flickable {
             id: graph
             width: parent.width
             height: 95
+            StyledText {
+                anchors.left: parent.left
+                anchors.top: parent.top
+                anchors.margins: Theme.spacingS
+                width: parent.width - Theme.spacingS * 2
+                font.pixelSize: Theme.fontSizeSmall
+                color: Theme.surfaceText
+                text: {
+                    let peak = 1;
+                    for (const point of root.daemon?.samples || [])
+                        peak = Math.max(peak, point.down || 0, point.up || 0);
+                    return F.rate(peak) + " peak · download / upload · last 60 successful polls";
+                }
+                elide: Text.ElideRight
+            }
             onWidthChanged: requestPaint()
             Connections {
                 target: root.daemon
@@ -123,9 +138,7 @@ Flickable {
                     }
                     ctx.stroke();
                 }
-                ctx.fillStyle = Theme.surfaceText;
-                ctx.font = "11px sans-serif";
-                ctx.fillText(F.rate(maximum) + " peak · download / upload · last 60 successful polls", 8, 14);
+
             }
         }
         InfoRow {

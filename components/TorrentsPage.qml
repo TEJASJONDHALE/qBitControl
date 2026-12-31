@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import qs.Common
 import qs.Widgets
 import "Format.js" as F
@@ -99,7 +100,10 @@ Column {
         height: Math.max(100, root.height - y)
         clip: true
         spacing: 7
-        model: root.rows
+        model: ScriptModel {
+            values: root.rows
+            objectProp: "hash"
+        }
         boundsBehavior: Flickable.StopAtBounds
         delegate: Rectangle {
             id: row

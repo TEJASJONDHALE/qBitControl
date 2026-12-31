@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import qs.Common
 import qs.Widgets
 import "Format.js" as F
@@ -34,7 +35,7 @@ Column {
                 visible: false
             });
     }
-    onTabChanged: requestDetails()
+    onApiTabChanged: requestDetails()
     onHashChanged: requestDetails()
 
     StyledText {
@@ -232,7 +233,10 @@ Column {
             clip: true
             spacing: 7
             boundsBehavior: Flickable.StopAtBounds
-            model: (root.detail?.peers || []).slice().sort((a, b) => ((b.dl_speed || 0) + (b.up_speed || 0)) - ((a.dl_speed || 0) + (a.up_speed || 0)))
+            model: ScriptModel {
+                values: (root.detail?.peers || []).slice().sort((a, b) => ((b.dl_speed || 0) + (b.up_speed || 0)) - ((a.dl_speed || 0) + (a.up_speed || 0)))
+                objectProp: "id"
+            }
             delegate: Rectangle {
                 required property var modelData
                 width: ListView.view.width
@@ -278,7 +282,10 @@ Column {
             clip: true
             spacing: 7
             boundsBehavior: Flickable.StopAtBounds
-            model: Array.isArray(root.detail?.data) ? root.detail.data : []
+            model: ScriptModel {
+                values: Array.isArray(root.detail?.data) ? root.detail.data : []
+                objectProp: "url"
+            }
             delegate: Rectangle {
                 required property var modelData
                 width: ListView.view.width
@@ -329,7 +336,10 @@ Column {
             clip: true
             spacing: 7
             boundsBehavior: Flickable.StopAtBounds
-            model: Array.isArray(root.detail?.data) ? root.detail.data : []
+            model: ScriptModel {
+                values: Array.isArray(root.detail?.data) ? root.detail.data.map((file, index) => Object.assign({index: index}, file)) : []
+                objectProp: "index"
+            }
             delegate: Rectangle {
                 id: fileRow
                 required property var modelData
