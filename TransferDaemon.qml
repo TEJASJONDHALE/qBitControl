@@ -115,8 +115,8 @@ PluginComponent {
                     noticeError = !message.ok;
                 }
             } else if (message.type === "completed") {
-                const body = message.name ? message.name + " finished downloading." : "A torrent finished downloading.";
-                Proc.runCommand("qBitControl.completed." + message.hash, [Proc.dmsBin, "notify", "--app-name", "qBit Control", "--icon", "download", "Download complete", body]);
+                const body = message.name ? "Finished downloading: " + message.name : "A torrent finished downloading.";
+                Proc.runCommand("qBitControl.completed." + message.hash, [Proc.dmsBin, "notify", "--app-name", "qBit Control", "--icon", "download", "--", "Download complete", body]);
             }
         } catch (error) {
             notice = "The bridge returned an invalid response.";

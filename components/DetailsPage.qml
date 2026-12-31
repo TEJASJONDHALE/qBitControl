@@ -231,6 +231,7 @@ Column {
     Component {
         id: peers
         DListView {
+            id: peersList
             fadeEdges: false
             clip: true
             spacing: Theme.spacingS
@@ -271,8 +272,9 @@ Column {
                 }
             }
             StyledText {
-                anchors.centerIn: parent
-                visible: !parent.count
+                parent: peersList
+                anchors.centerIn: peersList
+                visible: peersList.count === 0
                 text: root.detail ? "No connected peers reported." : "Loading peers…"
                 color: Theme.surfaceVariantText
             }
@@ -281,6 +283,7 @@ Column {
     Component {
         id: trackers
         DListView {
+            id: trackersList
             fadeEdges: false
             clip: true
             spacing: Theme.spacingS
@@ -326,8 +329,9 @@ Column {
                 }
             }
             StyledText {
-                anchors.centerIn: parent
-                visible: !parent.count
+                parent: trackersList
+                anchors.centerIn: trackersList
+                visible: trackersList.count === 0
                 text: root.detail ? "No tracker information reported." : "Loading trackers…"
                 color: Theme.surfaceVariantText
             }
@@ -336,6 +340,7 @@ Column {
     Component {
         id: files
         DListView {
+            id: filesList
             fadeEdges: false
             clip: true
             spacing: Theme.spacingS
@@ -407,8 +412,9 @@ Column {
                 }
             }
             StyledText {
-                anchors.centerIn: parent
-                visible: !parent.count
+                parent: filesList
+                anchors.centerIn: filesList
+                visible: filesList.count === 0
                 text: root.detail ? "No files yet; metadata may still be loading." : "Loading files…"
                 color: Theme.surfaceVariantText
             }

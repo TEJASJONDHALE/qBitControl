@@ -19,9 +19,15 @@ Column {
         color: Theme.surfaceVariantText
         font.pixelSize: Theme.fontSizeSmall
     }
+    DoubleValidator {
+        id: numberValidator
+        locale: "C"
+        notation: DoubleValidator.StandardNotation
+    }
     DTextField {
         id: field
         width: parent.width
+        validator: root.numeric ? numberValidator : null
         placeholderText: root.placeholder
         backgroundColor: Theme.surfaceVariant
         cornerRadius: Theme.cornerRadiusS

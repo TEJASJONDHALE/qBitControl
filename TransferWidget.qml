@@ -40,7 +40,7 @@ PluginComponent {
     }
     verticalBarPill: Component {
         Column {
-            spacing: 2
+            spacing: Theme.spacingXXS
             DIcon {
                 name: "download"
                 color: Theme.widgetIconColor
@@ -59,7 +59,7 @@ PluginComponent {
             headerText: "qBit Control"
             TransferPanel {
                 width: parent.width
-                height: root.popoutHeight - parent.headerHeight - parent.detailsHeight - 32
+                height: root.popoutHeight - parent.headerHeight - parent.detailsHeight - Theme.spacingL * 2
                 daemon: root.daemon
             }
         }
