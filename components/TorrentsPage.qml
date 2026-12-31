@@ -111,17 +111,22 @@ Column {
             id: row
             required property var modelData
             width: ListView.view.width
-            height: 110
+            height: torrentCardContent.implicitHeight + Theme.spacingS * 2
             radius: Theme.cornerRadiusS
             color: Theme.surfaceVariant
             Column {
-                anchors.fill: parent
+                id: torrentCardContent
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.top: parent.top
                 anchors.margins: Theme.spacingS
                 spacing: Theme.spacingXS
                 Row {
                     width: parent.width
+                    height: Math.max(torrentTitle.implicitHeight, detailsButton.implicitHeight, stateButton.implicitHeight)
                     spacing: Theme.spacingS
                     StyledText {
+                        id: torrentTitle
                         width: parent.width - detailsButton.width - stateButton.width - parent.spacing * 2
                         text: root.daemon?.config.hide_names ? "Torrent · " + row.modelData.hash.slice(0, 8) : row.modelData.name || "Unnamed"
                         elide: Text.ElideRight

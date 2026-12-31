@@ -243,11 +243,14 @@ Column {
             delegate: Rectangle {
                 required property var modelData
                 width: ListView.view.width
-                height: 84
+                height: peerCardContent.implicitHeight + Theme.spacingS * 2
                 radius: Theme.cornerRadiusS
                 color: Theme.surfaceVariant
                 Column {
-                    anchors.fill: parent
+                    id: peerCardContent
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.top: parent.top
                     anchors.margins: Theme.spacingS
                     spacing: Theme.spacingS
                     StyledText {
@@ -258,6 +261,7 @@ Column {
                         font.pixelSize: Theme.fontSizeSmall
                     }
                     StyledText {
+                        width: parent.width
                         text: "↓ " + F.rate(modelData.dl_speed) + "   ↑ " + F.rate(modelData.up_speed) + "   Progress " + F.percent(modelData.progress)
                         color: Theme.surfaceText
                         font.pixelSize: Theme.fontSizeSmall
@@ -295,11 +299,14 @@ Column {
             delegate: Rectangle {
                 required property var modelData
                 width: ListView.view.width
-                height: 100
+                height: trackerCardContent.implicitHeight + Theme.spacingS * 2
                 radius: Theme.cornerRadiusS
                 color: Theme.surfaceVariant
                 Column {
-                    anchors.fill: parent
+                    id: trackerCardContent
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.top: parent.top
                     anchors.margins: Theme.spacingS
                     spacing: Theme.spacingS
                     StyledText {
@@ -310,11 +317,13 @@ Column {
                         font.pixelSize: Theme.fontSizeSmall
                     }
                     StyledText {
+                        width: parent.width
                         text: (["Disabled", "Not contacted", "Working", "Updating", "Not working"])[modelData.status] || "Unknown"
                         color: modelData.status === 4 ? Theme.error : Theme.primary
                         font.pixelSize: Theme.fontSizeSmall
                     }
                     StyledText {
+                        width: parent.width
                         text: "Seeds " + F.count(modelData.num_seeds) + " · Peers " + F.count(modelData.num_peers) + " · Leeches " + F.count(modelData.num_leeches) + " · Downloaded " + F.count(modelData.num_downloaded)
                         color: Theme.surfaceVariantText
                         font.pixelSize: Theme.fontSizeSmall
@@ -356,11 +365,14 @@ Column {
                 required property var modelData
                 required property int index
                 width: ListView.view.width
-                height: 100
+                height: fileCardContent.implicitHeight + Theme.spacingS * 2
                 radius: Theme.cornerRadiusS
                 color: Theme.surfaceVariant
                 Column {
-                    anchors.fill: parent
+                    id: fileCardContent
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.top: parent.top
                     anchors.margins: Theme.spacingS
                     spacing: Theme.spacingS
                     StyledText {
@@ -371,6 +383,7 @@ Column {
                         elide: Text.ElideRight
                     }
                     StyledText {
+                        width: parent.width
                         text: F.percent(modelData.progress) + " · " + F.bytes(modelData.size) + " · Availability " + F.decimal(modelData.availability)
                         color: Theme.surfaceVariantText
                         font.pixelSize: Theme.fontSizeSmall

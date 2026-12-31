@@ -10,6 +10,36 @@ DFlickable {
     property string hash: ""
     property var torrent: null
     property string confirmation: ""
+    property string limitsHash: ""
+    property bool applyingSpeedLimits: false
+
+    function fillSpeedLimits() {
+        if (!hash || torrent?.hash !== hash
+                || typeof torrent.dl_limit !== "number" || !isFinite(torrent.dl_limit)
+                || typeof torrent.up_limit !== "number" || !isFinite(torrent.up_limit)) return;
+        down.text = String(Math.max(0, torrent.dl_limit) / 1024);
+        up.text = String(Math.max(0, torrent.up_limit) / 1024);
+        limitsHash = hash;
+    }
+    function resetSpeedLimits() {
+        limitsHash = "";
+        applyingSpeedLimits = false;
+        down.text = "";
+        up.text = "";
+        fillSpeedLimits();
+    }
+    Component.onCompleted: fillSpeedLimits()
+    onHashChanged: Qt.callLater(root.resetSpeedLimits)
+    onTorrentChanged: { if (limitsHash !== hash) Qt.callLater(root.fillSpeedLimits); }
+    Connections {
+        target: root.daemon
+        function onActionFinished(action, ok) {
+            if (action === "torrent_limits" && root.applyingSpeedLimits) {
+                root.applyingSpeedLimits = false;
+                if (ok) root.fillSpeedLimits();
+            }
+        }
+    }
     readonly property bool canControl: !!daemon?.connected && !daemon.busy && !!torrent
     contentWidth: width
     contentHeight: body.implicitHeight
@@ -143,24 +173,27 @@ DFlickable {
                 id: down
                 width: (parent.width - Theme.spacingM) / 2
                 label: "Download limit (KiB/s, 0 unlimited)"
-                text: "0"
+                text: ""
                 numeric: true
             }
             TField {
                 id: up
                 width: (parent.width - Theme.spacingM) / 2
                 label: "Upload limit (KiB/s, 0 unlimited)"
-                text: "0"
+                text: ""
                 numeric: true
             }
         }
         TButton {
             text: "Apply torrent speed limits"
-            enabled: root.canControl
-            onClicked: root.send("torrent_limits", {
-                download: String(Number(down.text) * 1024),
-                upload: String(Number(up.text) * 1024)
-            })
+            enabled: root.canControl && root.limitsHash === root.hash
+            onClicked: {
+                root.applyingSpeedLimits = true;
+                root.send("torrent_limits", {
+                    download: String(Number(down.text) * 1024),
+                    upload: String(Number(up.text) * 1024)
+                });
+            }
         }
         Row {
             width: parent.width

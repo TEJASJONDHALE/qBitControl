@@ -40,19 +40,24 @@ DFlickable {
                 Rectangle {
                     required property var modelData
                     width: (content.width - Theme.spacingM * 2) / 3
-                    height: 78
+                    height: statCardContent.implicitHeight + Theme.spacingM * 2
                     radius: Theme.cornerRadiusM
                     color: Theme.surfaceVariant
                     Column {
-                        anchors.fill: parent
+                        id: statCardContent
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        anchors.top: parent.top
                         anchors.margins: Theme.spacingM
                         spacing: Theme.spacingS
                         StyledText {
+                            width: parent.width
                             text: modelData.label
                             color: Theme.surfaceVariantText
                             font.pixelSize: Theme.fontSizeSmall
                         }
                         StyledText {
+                            width: parent.width
                             text: modelData.value
                             color: Theme.primary
                             font.pixelSize: Theme.fontSizeLarge
